@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -66,7 +65,6 @@ if menu == "Dashboard":
 
 
     # Distance vs Delivery Time (Line Graph)
-
     st.subheader("Distance vs Delivery Time")
 
     distance = data.groupby("Distance_km")["Delivery_Time_min"].mean()
@@ -81,7 +79,6 @@ if menu == "Dashboard":
 
 
     # Area Analysis (Horizontal Bar Graph)
-
     st.subheader("Area Analysis")
 
     area = data.groupby("Area")["Delivery_Time_min"].mean()
@@ -119,9 +116,22 @@ elif menu == "Prediction":
         ["Clear", "Cloudy", "Foggy", "Rainy"]
     )
 
+    parcel_size = st.selectbox(
+        "Parcel Size",
+        ["Small", "Medium", "Large"]
+    )
+
+    # Show suitable vehicles for the selected parcel size
+    if parcel_size == "Large":
+        vehicle_options = ["Tempo"]
+    elif parcel_size == "Medium":
+        vehicle_options = ["Bike", "Scooter"]
+    else:
+        vehicle_options = ["Bike", "Scooter"]
+
     vehicle_type = st.selectbox(
         "Vehicle Type",
-        ["Bike", "Scooter"]
+        vehicle_options
     )
 
     preparation = st.number_input(
@@ -137,13 +147,14 @@ elif menu == "Prediction":
             "Distance_km": [distance],
             "Area": [area],
             "Weather": [weather],
+            "Parcel_Size": [parcel_size],
             "Vehicle_Type": [vehicle_type],
             "Preparation_Time_min": [preparation]
         })
 
         new_data = pd.get_dummies(
             new_data,
-            columns=["Area", "Weather", "Vehicle_Type"],
+            columns=["Area", "Weather", "Parcel_Size", "Vehicle_Type"],
             dtype=int
         )
 
@@ -153,7 +164,6 @@ elif menu == "Prediction":
         )
 
         result = model.predict(new_data)[0]
-
         result = max(0, result)
 
         st.success(
